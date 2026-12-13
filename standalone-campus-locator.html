@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Indoor Campus Locator | النسخة المستقلة (HTML)</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --green: #16a34a;
+      --green-bg: #dcfce7;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+      --amber: #d97706;
+      --amber-bg: #fef3c7;
+      --radius: 14px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .hidden { display: none !important; }
+
+    .topbar {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #fff;
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-icon {
+      width: 46px; height: 46px; border-radius: 12px;
+      background: rgba(59, 130, 246, 0.22);
+      display: grid; place-items: center; font-size: 24px;
+    }
+    .brand h1 { margin: 0; font-size: 1.22rem; }
+    .brand p { margin: 2px 0 0; font-size: 0.85rem; color: #cbd5e1; }
+
+    .topbar-status { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .pill {
+      padding: 5px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
+    }
+    .pill-live { background: rgba(22, 163, 74, 0.22); color: #86efac; }
+    .clock { font-family: monospace; font-size: 1rem; color: #e2e8f0; direction: ltr; }
+
+    .container { max-width: 1280px; margin: 20px auto; padding: 0 18px 40px; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      border-right: 4px solid var(--primary);
+    }
+    .stat-green { border-right-color: var(--green); }
+    .stat-red { border-right-color: var(--red); }
+    .stat-blue { border-right-color: var(--primary); }
+    .stat-amber { border-right-color: var(--amber); }
+    .stat-label { font-size: 0.86rem; color: var(--muted); font-weight: 600; }
+    .stat-value { font-size: 1.75rem; font-weight: 800; }
+    .stat-sub { font-size: 0.78rem; color: var(--muted); }
+
+    .alert-banner {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      border-right: 5px solid var(--amber);
+      color: #78350f;
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-weight: 600;
+    }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: 0.15s ease;
+      font-family: inherit;
+    }
+    .tab-btn:hover { border-color: var(--primary); }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .panel-header h2 { margin: 0; font-size: 1.2rem; }
+    .panel-header p { margin: 2px 0 0; color: var(--muted); font-size: 0.9rem; }
+
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    input[type="search"], input[type="text"], input[type="number"], select {
+      padding: 8px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #fff;
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+
+    .btn {
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn:hover { background: #f8fafc; }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-success { background: var(--green); color: #fff; border-color: var(--green); }
+    .btn-warn { background: var(--amber); color: #fff; border-color: var(--amber); }
+    .btn-danger { background: var(--red); color: #fff; border-color: var(--red); }
+
+    .nearest-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .nearest-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .nearest-results { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .nearest-chip {
+      background: var(--green-bg);
+      color: #14532d;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .card-empty { border-top: 4px solid var(--green); }
+    .card-occupied { border-top: 4px solid var(--red); }
+
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .card-title { margin: 0; font-size: 1.04rem; font-weight: 700; }
+    .card-meta { font-size: 0.83rem; color: var(--muted); }
+
+    .badge {
+      padding: 3px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; white-space: nowrap;
+    }
+    .badge-green { background: var(--green-bg); color: #15803d; }
+    .badge-red { background: var(--red-bg); color: #b91c1c; }
+    .badge-amber { background: var(--amber-bg); color: #b45309; }
+    .badge-blue { background: #dbeafe; color: #1d4ed8; }
+
+    .reason-box { background: #f8fafc; border-radius: 8px; padding: 8px 10px; font-size: 0.84rem; }
+    .reason-freed { background: #fffbeb; color: #92400e; border: 1px dashed #f59e0b; }
+
+    .section-divider { border: 0; border-top: 1px solid var(--border); margin: 26px 0; }
+    .section-divider-sm { border: 0; border-top: 1px solid var(--border); margin: 16px 0; }
+
+    .split-layout { display: grid; grid-template-columns: 1fr 340px; gap: 18px; }
+    @media (max-width: 960px) { .split-layout { grid-template-columns: 1fr; } }
+
+    .alerts-sidebar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      max-height: 680px;
+      overflow-y: auto;
+    }
+    .alerts-sidebar h3 { margin: 0 0 12px; font-size: 1rem; }
+    .alerts-feed { display: flex; flex-direction: column; gap: 10px; }
+    .alert-item {
+      border-radius: 10px; padding: 10px 12px; font-size: 0.85rem;
+      border-right: 4px solid var(--primary); background: #f8fafc;
+    }
+    .alert-delay { border-right-color: var(--amber); background: #fffbeb; }
+    .alert-absence { border-right-color: var(--red); background: #fef2f2; }
+    .alert-checkin { border-right-color: var(--green); background: #f0fdf4; }
+    .alert-time { display: block; font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+
+    .sim-layout { display: grid; grid-template-columns: 360px 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 900px) { .sim-layout { grid-template-columns: 1fr; } }
+
+    .badge-chassis {
+      background: linear-gradient(160deg, #1e293b 0%, #0f172a 100%);
+      color: #e2e8f0;
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.28);
+      border: 2px solid #334155;
+    }
+    .badge-lanyard { width: 64px; height: 10px; background: #475569; border-radius: 6px; margin: 0 auto 14px; }
+    .badge-top-meta {
+      display: flex; justify-content: space-between; font-size: 0.78rem;
+      color: #94a3b8; margin-bottom: 10px; font-family: monospace;
+    }
+
+    .oled-screen {
+      background: #030712;
+      border: 3px solid #1e293b;
+      border-radius: 10px;
+      padding: 12px;
+      min-height: 190px;
+      color: #38bdf8;
+      font-family: 'Segoe UI', Tahoma, monospace;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: inset 0 0 18px rgba(56, 189, 248, 0.14);
+    }
+    .oled-screen.oled-warning-blink { animation: oledInvertBlink 1.1s infinite; }
+    @keyframes oledInvertBlink {
+      0%, 49% { background: #030712; color: #38bdf8; }
+      50%, 100% { background: #38bdf8; color: #030712; }
+    }
+
+    .oled-header {
+      display: flex; justify-content: space-between; font-size: 0.74rem;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.3); padding-bottom: 4px; direction: ltr;
+    }
+    .oled-body { text-align: center; padding: 8px 0; }
+    .oled-room { font-size: 1.05rem; font-weight: 800; }
+    .oled-checkin { font-size: 0.76rem; opacity: 0.9; margin-top: 2px; }
+    .oled-countdown { font-size: 2.35rem; font-weight: 900; font-family: monospace; letter-spacing: 2px; margin: 6px 0; direction: ltr; }
+    .oled-course { font-size: 0.78rem; opacity: 0.85; }
+
+    .oled-qr-wrap { display: flex; align-items: center; justify-content: center; gap: 12px; }
+    .oled-qr-svg { width: 112px; height: 112px; background: #fff; padding: 4px; border-radius: 4px; }
+    .oled-qr-svg svg { width: 100%; height: 100%; display: block; }
+    .oled-qr-info { display: flex; flex-direction: column; text-align: right; gap: 4px; font-size: 0.82rem; }
+
+    .badge-buttons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+    .hw-btn {
+      background: #334155; color: #f8fafc; border: 1px solid #475569;
+      border-radius: 8px; padding: 8px 6px; font-size: 0.76rem; font-weight: 700;
+      cursor: pointer; font-family: inherit;
+    }
+    .hw-btn:hover { background: #475569; }
+    .hw-warn { border-color: #d97706; color: #fde68a; }
+    .hw-danger { border-color: #dc2626; color: #fecaca; }
+
+    .sim-controls { display: flex; flex-direction: column; gap: 14px; }
+    .control-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .control-card h2, .control-card h3 { margin: 0 0 6px; font-size: 1.05rem; }
+    .control-card p { margin: 0 0 12px; color: var(--muted); font-size: 0.88rem; }
+    .control-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .hint-text { margin-top: 10px !important; color: #0f172a !important; font-weight: 600; }
+
+    .split-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; }
+    .form-group, .qr-form { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+    .form-group label, .qr-form label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: 0.88rem; }
+
+    .action-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+    .feedback-msg { margin-top: 10px; font-weight: 600; font-size: 0.9rem; color: var(--primary); }
+
+    .scan-result {
+      margin-top: 12px; background: #f0fdf4; border: 1px solid #86efac;
+      border-radius: 10px; padding: 12px; font-size: 0.88rem;
+    }
+    .scan-result.scan-error { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+
+    .attendance-list { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; }
+    .att-row {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #f8fafc; padding: 7px 10px; border-radius: 8px; font-size: 0.84rem;
+    }
+    .files-list { margin: 6px 0 0; padding-right: 18px; font-size: 0.83rem; }
+
+    .prof-qr-preview {
+      display: flex; align-items: center; gap: 14px; margin-top: 14px;
+      background: #f8fafc; padding: 12px; border-radius: 10px; border: 1px solid var(--border);
+    }
+    .qr-box-lg {
+      width: 128px; height: 128px; background: #fff; padding: 6px;
+      border-radius: 8px; border: 1px solid var(--border); flex-shrink: 0;
+    }
+    .qr-box-lg svg { width: 100%; height: 100%; display: block; }
+    .scan-deeplink { border: 2px solid var(--primary); margin-bottom: 18px; }
+    .room-qr-card-body { display: flex; gap: 12px; align-items: center; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">🎓</div>
+      <div>
+        <h1>Indoor Campus Locator — التتبع الذكي للأساتذة والقاعات</h1>
+        <p>نسخة HTML المستقلة الكاملة (تعمل مباشرة في أي متصفح مع حفظ محلي ومزامنة بين النوافذ)</p>
+      </div>
+    </div>
+    <div class="topbar-status">
+      <span class="pill pill-live">● يعمل محلياً بنجاح</span>
+      <button id="reset-demo-btn" class="btn" style="padding:5px 10px;font-size:0.8rem;">🔄 إعادة ضبط البيانات</button>
+      <span id="clock-display" class="clock">--:--:--</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="stats-grid">
+      <article class="stat-card stat-green">
+        <span class="stat-label">🟢 قاعات فارغة ومتاحة</span>
+        <strong id="stat-empty" class="stat-value">0</strong>
+        <small id="stat-freed" class="stat-sub">0 تحررت بسبب تأخر/غياب</small>
+      </article>
+      <article class="stat-card stat-red">
+        <span class="stat-label">🔴 قاعات مشغولة حالياً</span>
+        <strong id="stat-occupied" class="stat-value">0</strong>
+        <small id="stat-total" class="stat-sub">من أصل 0 قاعة تدريس</small>
+      </article>
+      <article class="stat-card stat-blue">
+        <span class="stat-label">👨‍🏫 أساتذة داخل الحرم</span>
+        <strong id="stat-profs" class="stat-value">0</strong>
+        <small class="stat-sub">رصد لحظي عبر Wi-Fi / QR</small>
+      </article>
+      <article class="stat-card stat-amber">
+        <span class="stat-label">✅ حضور مسجل بـ QR</span>
+        <strong id="stat-attendance" class="stat-value">0</strong>
+        <small class="stat-sub">محفوظ في المتصفح</small>
+      </article>
+    </section>
+
+    <section id="latest-alert-banner" class="alert-banner hidden"></section>
+
+    <section id="scan-deeplink-card" class="control-card scan-deeplink hidden">
+      <div class="card-top">
+        <div>
+          <h2 id="scan-dl-title">📲 مسح رمز QR الديناميكي</h2>
+          <p id="scan-dl-subtitle"></p>
+        </div>
+        <button id="close-deeplink-btn" class="btn">إغلاق</button>
+      </div>
+      <div id="scan-dl-body"></div>
+    </section>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="student">🎓 واجهة الطالب (القاعات والأساتذة)</button>
+      <button class="tab-btn" data-tab="professor">👨‍🏫 لوحة الأستاذ (الحصة والحالة)</button>
+      <button class="tab-btn" data-tab="room-qr">📱 رموز QR للقاعات</button>
+      <button class="tab-btn" data-tab="simulator">📟 المحاكي التجريبي (Wi-Fi والمؤقت)</button>
+    </nav>
+
+    <!-- TAB 1: STUDENT VIEW -->
+    <section id="tab-student" class="tab-panel active">
+      <div class="panel-header">
+        <div>
+          <h2>خريطة القاعات اللحظية (Live Room Finder)</h2>
+          <p>اعرف فوراً القاعات الفارغة بالأخضر والمشغولة بالأحمر مع اسم الأستاذ والمادة الجارية.</p>
+        </div>
+        <div class="filters">
+          <input type="search" id="room-search" placeholder="ابحث باسم القاعة، الأستاذ أو المادة..." />
+          <select id="room-status-filter">
+            <option value="all">كل الحالات</option>
+            <option value="empty">🟢 الفارغة فقط</option>
+            <option value="occupied">🔴 المشغولة فقط</option>
+          </select>
+          <select id="room-type-filter">
+            <option value="all">كل الأنواع</option>
+            <option value="amphitheater">مدرجات</option>
+            <option value="classroom">قاعات تدريس</option>
+            <option value="lab">مخابر</option>
+            <option value="office">مكاتب</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="nearest-box">
+        <div class="nearest-controls">
+          <strong>🧭 أداة إيجاد أقرب قاعة فارغة:</strong>
+          <label>المبنى الحالي:
+            <select id="nearest-building">
+              <option value="مبنى التدريس">مبنى التدريس</option>
+              <option value="الجناح المركزي">الجناح المركزي</option>
+              <option value="مبنى المخابر">مبنى المخابر</option>
+            </select>
+          </label>
+          <label>الطابق:
+            <select id="nearest-floor">
+              <option value="0">الطابق الأرضي (0)</option>
+              <option value="1" selected>الطابق 1</option>
+              <option value="2">الطابق 2</option>
+            </select>
+          </label>
+          <button id="find-nearest-btn" class="btn btn-primary">ابحث عن الأقرب الآن</button>
+        </div>
+        <div id="nearest-results" class="nearest-results"></div>
+      </div>
+
+      <div id="rooms-grid" class="cards-grid"></div>
+
+      <hr class="section-divider" />
+
+      <div class="split-layout">
+        <div>
+          <div class="panel-header">
+            <div>
+              <h2>تتبع الأساتذة وحالتهم وساعات الاستقبال</h2>
+              <p>ابحث عن أي أستاذ لمعرفة مكانه الحالي، ملفاته الدراسية، وحالته اللحظية.</p>
+            </div>
+            <input type="search" id="prof-search" placeholder="ابحث باسم الأستاذ أو القسم..." />
+          </div>
+          <div id="professors-grid" class="cards-grid"></div>
+        </div>
+
+        <aside class="alerts-sidebar">
+          <h3>🔔 سجل الإشعارات الفورية</h3>
+          <div id="alerts-feed" class="alerts-feed"></div>
+
+          <hr class="section-divider-sm" />
+          <h3>✅ تسجيل حضور الطالب عبر QR</h3>
+          <form id="student-qr-form" class="qr-form">
+            <input type="text" id="qr-token-input" placeholder="رمز QR الحصة (من شاشة الأستاذ)" required />
+            <input type="text" id="student-id-input" placeholder="رقم التسجيل (Matricule)" required />
+            <input type="text" id="student-name-input" placeholder="الاسم واللقب" required />
+            <button type="submit" class="btn btn-primary">تسجيل الحضور الفوري</button>
+          </form>
+          <div id="student-scan-result" class="scan-result hidden"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 2: PROFESSOR DASHBOARD -->
+    <section id="tab-professor" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h2>لوحة تحكم الأستاذ</h2>
+          <p>إدارة الحصة الجارية، تحديث الحالة (تأخر/غياب/متاح)، وتوليد رمز QR لتسجيل حضور الطلبة.</p>
+        </div>
+        <label class="inline-field">
+          حساب الأستاذ:
+          <select id="mobile-prof-select"></select>
+        </label>
+      </div>
+
+      <div class="split-two">
+        <div class="control-card">
+          <h3>⏱️ إدارة الحصة والمؤقت الصامت</h3>
+          <div id="prof-current-session-box" class="reason-box"></div>
+
+          <form id="start-session-form" class="qr-form" style="margin-top:12px;">
+            <label>القاعة:
+              <select id="session-room-select"></select>
+            </label>
+            <label>اسم المادة / المحاضرة:
+              <input type="text" id="session-course-input" placeholder="مثال: هندسة البرمجيات" required />
+            </label>
+            <div class="control-row">
+              <label style="flex:1;">الفوج:
+                <input type="text" id="session-group-input" value="الفوج 1" />
+              </label>
+              <label style="width:130px;">المدة (دقيقة):
+                <input type="number" id="session-duration-input" min="5" max="240" value="60" />
+              </label>
+            </div>
+            <div class="control-row">
+              <button type="submit" class="btn btn-primary">▶ بدء حصة جديدة</button>
+              <button type="button" id="btn-end-session" class="btn btn-danger">⏹ إنهاء الحصة وتحرير القاعة</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="control-card">
+          <h3>📢 تحديث الحالة الفوري (الهاتف / البطاقة)</h3>
+          <p>تفعيل التأخر أو الغياب يرسل إشعاراً فورياً للطلبة ويحول القاعة المبرمجة إلى 🟢 فارغة متاحة.</p>
+          <div class="form-group">
+            <label>ملاحظة للطلبة (اختياري):
+              <input type="text" id="mobile-note" placeholder="مثال: تعويض الحصة غداً الساعة 10..." />
+            </label>
+          </div>
+          <div class="action-grid">
+            <button class="btn btn-success" data-prof-status="available">🟢 متاح في المكتب</button>
+            <button class="btn btn-primary" data-prof-status="in_lecture">🔵 في حصة</button>
+            <button class="btn btn-warn" data-prof-status="delayed" data-delay="15">🟡 تأخر 15 دقيقة</button>
+            <button class="btn btn-warn" data-prof-status="delayed" data-delay="30">🟡 تأخر 30 دقيقة</button>
+            <button class="btn btn-danger" data-prof-status="absent">🔴 إعلان الغياب</button>
+          </div>
+          <div id="mobile-feedback" class="feedback-msg"></div>
+        </div>
+      </div>
+
+      <div class="split-two" style="margin-top:18px;">
+        <div class="control-card">
+          <h3>📲 كود QR الديناميكي لحضور الطلبة</h3>
+          <p>اعرض هذا الرمز للطلبة في بداية أو نهاية الحصة (ينتهي تلقائياً خلال 90 ثانية).</p>
+          <div class="control-row">
+            <button id="btn-prof-gen-qr" class="btn btn-primary">🔄 توليد / تحديث QR الحضور</button>
+          </div>
+          <div id="prof-qr-preview" class="prof-qr-preview hidden">
+            <div id="prof-qr-svg" class="qr-box-lg"></div>
+            <div>
+              <div><strong>الرمز:</strong> <code id="prof-qr-code"></code></div>
+              <div id="prof-qr-ttl" class="card-meta"></div>
+              <button id="prof-qr-test-btn" class="btn" style="margin-top:8px;">فتح نموذج الطالب بالرمز</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="control-card">
+          <h3>📋 قائمة الحضور المسجلة</h3>
+          <div id="attendance-list" class="attendance-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: DYNAMIC ROOM QR CODES -->
+    <section id="tab-room-qr" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h2>رموز QR الديناميكية للقاعات والمخابر</h2>
+          <p>يمسح الأستاذ رمز القاعة بهاتفه لتسجيل دخوله وتحديث موقعه يدوياً، أو للإعلان عن التأخر/الغياب.</p>
+        </div>
+      </div>
+      <div id="room-qr-grid" class="cards-grid"></div>
+    </section>
+
+    <!-- TAB 4: INTEGRATED SIMULATOR -->
+    <section id="tab-simulator" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h2>المحاكي التجريبي (اختبار الانتقال بـ Wi-Fi والمؤقت الصامت)</h2>
+          <p>اختبر محرك التحديد الداخلي (`BSSID` / `RSSI` / `HYSTERESIS 6dB`) وتنبيه الوميض لآخر 5 دقائق.</p>
+        </div>
+        <label class="inline-field">
+          اختر بطاقة الأستاذ:
+          <select id="sim-prof-select"></select>
+        </label>
+      </div>
+
+      <div class="sim-layout">
+        <div class="badge-chassis">
+          <div class="badge-lanyard"></div>
+          <div class="badge-top-meta">
+            <span id="sim-badge-id">ESP32-BADGE-01</span>
+            <span id="sim-battery">🔋 88%</span>
+          </div>
+
+          <div id="oled-screen" class="oled-screen">
+            <div class="oled-header">
+              <span id="oled-wifi">WiFi: -- dBm</span>
+              <span id="oled-mode-tag">TIMER</span>
+            </div>
+
+            <div id="oled-timer-view" class="oled-body">
+              <div id="oled-room-name" class="oled-room">مدرج أ</div>
+              <div id="oled-checkin" class="oled-checkin">✓ سُجّل الدخول تلقائياً</div>
+              <div id="oled-countdown" class="oled-countdown">20:00</div>
+              <div id="oled-course" class="oled-course">الأنظمة المدمجة</div>
+            </div>
+
+            <div id="oled-qr-view" class="oled-body hidden">
+              <div class="oled-qr-wrap">
+                <div id="oled-qr-svg" class="oled-qr-svg"></div>
+                <div class="oled-qr-info">
+                  <strong>امسح للحضور</strong>
+                  <span id="oled-qr-room">مدرج أ</span>
+                  <span id="oled-qr-ttl">صالح: 90 ثا</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="badge-buttons">
+            <button id="btn-oled-qr" class="hw-btn">🔘 وضع QR</button>
+            <button id="btn-oled-delay" class="hw-btn hw-warn">⏳ تأخر 15 د</button>
+            <button id="btn-oled-absent" class="hw-btn hw-danger">🚫 غياب</button>
+          </div>
+        </div>
+
+        <div class="sim-controls">
+          <div class="control-card">
+            <h3>1. محاكاة انتقال الأستاذ وإشارات Wi-Fi (BSSID + RSSI + Hysteresis)</h3>
+            <p>أرسل مسحاً لإشارة الواي فاي لتجربة التبديل بين القاعات وملاحظة تأثير عتبة منع التذبذب (6 dB):</p>
+            <div class="control-row">
+              <label>القاعة المستهدفة:
+                <select id="sim-room-select"></select>
+              </label>
+              <label>قوة الإشارة (RSSI):
+                <input type="range" id="sim-rssi-range" min="-85" max="-35" value="-52" />
+                <span id="sim-rssi-val" dir="ltr">-52 dBm</span>
+              </label>
+            </div>
+            <div class="control-row" style="margin-top:8px;">
+              <label>إشارة قاعة مجاورة (لاختبار Hysteresis):
+                <select id="sim-neighbor-room"><option value="">بدون تداخل</option></select>
+              </label>
+              <label>RSSI المجاورة:
+                <input type="range" id="sim-neighbor-rssi" min="-85" max="-35" value="-56" />
+                <span id="sim-neighbor-rssi-val" dir="ltr">-56 dBm</span>
+              </label>
+            </div>
+            <div class="control-row" style="margin-top:10px;">
+              <button id="btn-sim-move" class="btn btn-primary">📡 إرسال Heartbeat للنظام</button>
+            </div>
+            <p id="sim-positioning-log" class="hint-text"></p>
+          </div>
+
+          <div class="control-card">
+            <h3>2. محاكاة المؤقت الصامت وتنبيه الوميض (آخر 5 دقائق)</h3>
+            <p>اختبر تفعيل `warningBlink` التلقائي عند بقاء 5 دقائق أو أقل على نهاية الحصة:</p>
+            <div class="control-row">
+              <button id="btn-sim-20m" class="btn">ضبط 20 دقيقة</button>
+              <button id="btn-sim-4m" class="btn btn-warn">ضبط 4 دقائق (تفعيل الوميض)</button>
+              <button id="btn-sim-1m" class="btn btn-danger">ضبط دقيقة واحدة</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* Embedded Spec-Compliant QR Generator (ECC Level L, Versions 1-6) */
+    const SmartQr = (function () {
+      const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d;
+      }
+      for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+      const gfMul = (a, b) => (a === 0 || b === 0 ? 0 : EXP[LOG[a] + LOG[b]]);
+      function rsGen(deg) {
+        let poly = [1];
+        for (let i = 0; i < deg; i++) {
+          const next = new Array(poly.length + 1).fill(0);
+          for (let j = 0; j < poly.length; j++) { next[j] ^= poly[j]; next[j + 1] ^= gfMul(poly[j], EXP[i]); }
+          poly = next;
+        }
+        return poly;
+      }
+      function rsRem(data, ecLen) {
+        const gen = rsGen(ecLen), res = new Uint8Array(data.length + ecLen);
+        res.set(data);
+        for (let i = 0; i < data.length; i++) {
+          const f = res[i];
+          if (f !== 0) for (let j = 0; j < gen.length; j++) res[i + j] ^= gfMul(gen[j], f);
+        }
+        return res.slice(data.length);
+      }
+      const VERSIONS = {
+        1: { dataBytes: 19, ecBytes: 7, align: [] },
+        2: { dataBytes: 34, ecBytes: 10, align: [6, 18] },
+        3: { dataBytes: 55, ecBytes: 15, align: [6, 22] },
+        4: { dataBytes: 80, ecBytes: 20, align: [6, 26] },
+        5: { dataBytes: 108, ecBytes: 26, align: [6, 30] },
+        6: { dataBytes: 136, ecBytes: 18, blocks: 2, align: [6, 34] }
+      };
+      function encodeData(text) {
+        const bytes = new TextEncoder().encode(text);
+        let version = 1;
+        while (version <= 6 && bytes.length + 2 > VERSIONS[version].dataBytes) version++;
+        if (version > 6) throw new Error('QR text too long');
+        const spec = VERSIONS[version], bits = [];
+        const push = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+        push(4, 4); push(bytes.length, 8);
+        for (const b of bytes) push(b, 8);
+        push(0, Math.min(4, spec.dataBytes * 8 - bits.length));
+        while (bits.length % 8 !== 0) bits.push(0);
+        const data = [];
+        for (let i = 0; i < bits.length; i += 8) {
+          let byte = 0; for (let j = 0; j < 8; j++) byte = (byte << 1) | bits[i + j];
+          data.push(byte);
+        }
+        const pads = [0xec, 0x11]; let pi = 0;
+        while (data.length < spec.dataBytes) { data.push(pads[pi % 2]); pi++; }
+        let codewords;
+        if (spec.blocks === 2) {
+          const half = data.length / 2, b1 = data.slice(0, half), b2 = data.slice(half);
+          const ec1 = rsRem(b1, spec.ecBytes), ec2 = rsRem(b2, spec.ecBytes);
+          codewords = [];
+          for (let i = 0; i < half; i++) codewords.push(b1[i], b2[i]);
+          for (let i = 0; i < spec.ecBytes; i++) codewords.push(ec1[i], ec2[i]);
+        } else {
+          codewords = [...data, ...rsRem(data, spec.ecBytes)];
+        }
+        return { version, codewords };
+      }
+      function buildMatrix(text) {
+        const { version, codewords } = encodeData(text);
+        const size = version * 4 + 17;
+        const grid = Array.from({ length: size }, () => Array(size).fill(null));
+        const fixed = Array.from({ length: size }, () => Array(size).fill(false));
+        const setF = (r, c, v) => { if (r >= 0 && r < size && c >= 0 && c < size) { grid[r][c] = v ? 1 : 0; fixed[r][c] = true; } };
+        const finder = (r0, c0) => {
+          for (let dr = -1; dr <= 7; dr++) for (let dc = -1; dc <= 7; dc++) {
+            const inO = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+            const brd = dr === 0 || dr === 6 || dc === 0 || dc === 6;
+            const inn = dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4;
+            setF(r0 + dr, c0 + dc, inO && (brd || inn));
+          }
+        };
+        finder(0, 0); finder(0, size - 7); finder(size - 7, 0);
+        for (let i = 8; i < size - 8; i++) { setF(6, i, i % 2 === 0); setF(i, 6, i % 2 === 0); }
+        for (const r of VERSIONS[version].align) for (const c of VERSIONS[version].align) {
+          if (fixed[r][c]) continue;
+          for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++)
+            setF(r + dr, c + dc, Math.abs(dr) === 2 || Math.abs(dc) === 2 || (dr === 0 && dc === 0));
+        }
+        setF(size - 8, 8, true);
+        for (let i = 0; i < 9; i++) if (i !== 6) { if (!fixed[8][i]) setF(8, i, false); if (!fixed[i][8]) setF(i, 8, false); }
+        for (let i = 0; i < 8; i++) { if (!fixed[8][size - 1 - i]) setF(8, size - 1 - i, false); if (!fixed[size - 1 - i][8]) setF(size - 1 - i, 8, false); }
+        const allBits = [];
+        for (const cw of codewords) for (let b = 7; b >= 0; b--) allBits.push((cw >> b) & 1);
+        let bi = 0, up = true;
+        for (let col = size - 1; col > 0; col -= 2) {
+          if (col === 6) col--;
+          for (let s = 0; s < size; s++) {
+            const r = up ? size - 1 - s : s;
+            for (let dc = 0; dc < 2; dc++) {
+              const c = col - dc;
+              if (!fixed[r][c]) grid[r][c] = (bi < allBits.length ? allBits[bi++] : 0) ^ (((r + c) % 2 === 0) ? 1 : 0);
+            }
+          }
+          up = !up;
+        }
+        const fmt = '111011111000100';
+        for (let i = 0; i < 6; i++) grid[8][i] = Number(fmt[i]);
+        grid[8][7] = Number(fmt[6]); grid[8][8] = Number(fmt[7]); grid[7][8] = Number(fmt[8]);
+        for (let i = 0; i < 6; i++) grid[5 - i][8] = Number(fmt[9 + i]);
+        for (let i = 0; i < 7; i++) grid[size - 1 - i][8] = Number(fmt[i]);
+        for (let i = 0; i < 8; i++) grid[8][size - 8 + i] = Number(fmt[7 + i]);
+        return grid;
+      }
+      function renderQrSvg(text, dark = '#0b1220', light = '#ffffff') {
+        const grid = buildMatrix(text), n = grid.length, q = 2, tot = n + q * 2;
+        let rects = '';
+        for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (grid[r][c] === 1)
+          rects += `<rect x="${c + q}" y="${r + q}" width="1" height="1" fill="${dark}"/>`;
+        return `<svg viewBox="0 0 ${tot} ${tot}" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg"><rect width="${tot}" height="${tot}" fill="${light}"/>${rects}</svg>`;
+      }
+      return { renderQrSvg };
+    })();
+
+    /* In-Browser Stateful Campus Engine (localStorage + BroadcastChannel sync) */
+    const STORAGE_KEY = 'indoor_campus_locator_state_v1';
+    const HYSTERESIS_DB = 6;
+    const WARNING_THRESHOLD_SEC = 300;
+    const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('campus_locator_sync') : null;
+
+    function createInitialStore() {
+      const now = Date.now();
+      const min = 60 * 1000;
+      return {
+        rooms: [
+          { id: 'amphi-a', code: 'A1', name: 'مدرج أ (ابن خلدون)', building: 'الجناح المركزي', floor: 0, type: 'amphitheater', capacity: 240 },
+          { id: 'amphi-b', code: 'A2', name: 'مدرج ب (الخوارزمي)', building: 'الجناح المركزي', floor: 0, type: 'amphitheater', capacity: 180 },
+          { id: 'room-101', code: 'S101', name: 'قاعة 101', building: 'مبنى التدريس', floor: 1, type: 'classroom', capacity: 45 },
+          { id: 'room-102', code: 'S102', name: 'قاعة 102', building: 'مبنى التدريس', floor: 1, type: 'classroom', capacity: 45 },
+          { id: 'room-201', code: 'S201', name: 'قاعة 201', building: 'مبنى التدريس', floor: 2, type: 'classroom', capacity: 40 },
+          { id: 'room-202', code: 'S202', name: 'قاعة 202', building: 'مبنى التدريس', floor: 2, type: 'classroom', capacity: 40 },
+          { id: 'lab-net', code: 'L01', name: 'مخبر الشبكات والأنظمة', building: 'مبنى المخابر', floor: 1, type: 'lab', capacity: 28 },
+          { id: 'lab-ai', code: 'L02', name: 'مخبر الذكاء الاصطناعي', building: 'مبنى المخابر', floor: 2, type: 'lab', capacity: 28 },
+          { id: 'off-12', code: 'B12', name: 'مكتب 12 (د. بن علي)', building: 'جناح الأساتذة', floor: 1, type: 'office', capacity: 4 },
+          { id: 'off-14', code: 'B14', name: 'مكتب 14 (أ. منصوري)', building: 'جناح الأساتذة', floor: 1, type: 'office', capacity: 4 }
+        ],
+        wifiAps: [
+          { bssid: 'AA:BB:CC:10:01:01', room_id: 'amphi-a', ssid: 'UNIV-AMPHI-A', min_rssi: -76 },
+          { bssid: 'AA:BB:CC:10:01:02', room_id: 'amphi-b', ssid: 'UNIV-AMPHI-B', min_rssi: -76 },
+          { bssid: 'AA:BB:CC:10:02:01', room_id: 'room-101', ssid: 'UNIV-S101', min_rssi: -75 },
+          { bssid: 'AA:BB:CC:10:02:02', room_id: 'room-102', ssid: 'UNIV-S102', min_rssi: -75 },
+          { bssid: 'AA:BB:CC:10:03:01', room_id: 'room-201', ssid: 'UNIV-S201', min_rssi: -75 },
+          { bssid: 'AA:BB:CC:10:03:02', room_id: 'room-202', ssid: 'UNIV-S202', min_rssi: -75 },
+          { bssid: 'AA:BB:CC:10:04:01', room_id: 'lab-net', ssid: 'UNIV-LAB-NET', min_rssi: -74 },
+          { bssid: 'AA:BB:CC:10:04:02', room_id: 'lab-ai', ssid: 'UNIV-LAB-AI', min_rssi: -74 },
+          { bssid: 'AA:BB:CC:10:05:12', room_id: 'off-12', ssid: 'UNIV-OFF-12', min_rssi: -72 },
+          { bssid: 'AA:BB:CC:10:05:14', room_id: 'off-14', ssid: 'UNIV-OFF-14', min_rssi: -72 }
+        ],
+        professors: [
+          {
+            id: 'prof-benali', badge_id: 'ESP32-BADGE-01', name: 'د. كريم بن علي', department: 'الإعلام الآلي',
+            office_room_id: 'off-12', office_hours: 'الأحد والثلاثاء: 10:00 - 12:00',
+            status: 'in_lecture', delay_minutes: 0, status_note: 'في محاضرة الأنظمة المدمجة',
+            current_room_id: 'amphi-a', last_rssi: -52, battery_pct: 88,
+            files: [{ title: 'ملخص محاضرة ESP32 وبروتوكولات Wi-Fi.pdf' }, { title: 'سلسلة الأعمال الموجهة رقم 3.pdf' }]
+          },
+          {
+            id: 'prof-mansouri', badge_id: 'ESP32-BADGE-02', name: 'أ. سارة منصوري', department: 'الذكاء الاصطناعي',
+            office_room_id: 'off-14', office_hours: 'الإثنين والأربعاء: 13:00 - 15:00',
+            status: 'available', delay_minutes: 0, status_note: 'متواجدة في المكتب للاستقبال',
+            current_room_id: 'off-14', last_rssi: -49, battery_pct: 95,
+            files: [{ title: 'مقدمة في الشبكات العصبية.pptx' }]
+          },
+          {
+            id: 'prof-khelifi', badge_id: 'ESP32-BADGE-03', name: 'د. ياسين خليفي', department: 'الشبكات والأمن',
+            office_room_id: 'off-12', office_hours: 'الثلاثاء: 14:00 - 16:00',
+            status: 'in_lecture', delay_minutes: 0, status_note: 'أعمال تطبيقية في الشبكات',
+            current_room_id: 'lab-net', last_rssi: -55, battery_pct: 76,
+            files: [{ title: 'دليل مخبر شبكات IEEE 802.11.pdf' }]
+          },
+          {
+            id: 'prof-boudiaf', badge_id: 'ESP32-BADGE-04', name: 'أ. نورة بوضياف', department: 'الرياضيات التطبيقية',
+            office_room_id: 'off-14', office_hours: 'الأحد والخميس: 09:30 - 11:30',
+            status: 'delayed', delay_minutes: 15, status_note: 'تأخر بـ 15 دقيقة بسبب الازدحام',
+            current_room_id: null, last_rssi: null, battery_pct: 81,
+            files: [{ title: 'تمارين التحليل العددي المحلولة.pdf' }]
+          }
+        ],
+        schedules: [
+          { id: 'sch-1', professor_id: 'prof-benali', room_id: 'amphi-a', course_name: 'الأنظمة المدمجة وإنترنت الأشياء', group_name: 'سنة 3 ليسانس - أ', start_ts: now - 40 * min, end_ts: now + 20 * min, cancelled_by_status: 0 },
+          { id: 'sch-2', professor_id: 'prof-khelifi', room_id: 'lab-net', course_name: 'أمن الشبكات اللاسلكية', group_name: 'ماستر 1 - 2', start_ts: now - 55 * min, end_ts: now + 4 * min, cancelled_by_status: 0 },
+          { id: 'sch-3', professor_id: 'prof-boudiaf', room_id: 'room-101', course_name: 'التحليل العددي المتقدم', group_name: 'سنة 2 - 1', start_ts: now - 5 * min, end_ts: now + 55 * min, cancelled_by_status: 1 },
+          { id: 'sch-4', professor_id: 'prof-mansouri', room_id: 'lab-ai', course_name: 'تعلم الآلة العميق', group_name: 'ماستر 2 - AI', start_ts: now + 35 * min, end_ts: now + 125 * min, cancelled_by_status: 0 }
+        ],
+        alerts: [
+          { professor_id: 'prof-boudiaf', room_id: 'room-101', alert_type: 'delay', message: 'أعلنت أ. نورة بوضياف عن تأخر بـ 15 دقيقة عن حصة التحليل العددي — قاعة 101 متاحة مؤقتاً للاستغلال.', created_at: now - 4 * min }
+        ],
+        qrTokens: [],
+        attendance: []
+      };
+    }
+
+    function loadStore() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch {}
+      const init = createInitialStore();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(init));
+      return init;
+    }
+
+    let store = loadStore();
+    function saveStore() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+      if (channel) channel.postMessage({ type: 'sync' });
+      renderAll();
+    }
+    if (channel) {
+      channel.onmessage = () => { store = loadStore(); renderAll(); };
+    }
+
+    const randomToken = (prefix = '') => prefix + Math.random().toString(36).slice(2, 10).toUpperCase();
+    const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const formatDuration = (sec) => `${String(Math.floor(Math.max(0, sec) / 60)).padStart(2, '0')}:${String(Math.floor(Math.max(0, sec) % 60)).padStart(2, '0')}`;
+    const formatTime = (ts) => new Date(ts).toLocaleTimeString('ar-DZ', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+    const ROOM_TYPE_LABELS = { amphitheater: 'مدرج', classroom: 'قاعة تدريس', lab: 'مخبر', office: 'مكتب' };
+    const PROF_STATUS_LABELS = {
+      available: { text: '🟢 متاح', cls: 'badge-green' },
+      in_lecture: { text: '🔵 في حصة', cls: 'badge-blue' },
+      delayed: { text: '🟡 متأخر', cls: 'badge-amber' },
+      absent: { text: '🔴 غائب', cls: 'badge-red' }
+    };
+
+    let selectedSimProfId = 'prof-benali';
+    let selectedMobileProfId = 'prof-benali';
+    let oledQrMode = false;
+
+    function getActiveSchedule(profId, now = Date.now()) {
+      return store.schedules.find((s) => s.professor_id === profId && s.start_ts <= now && s.end_ts >= now && !s.cancelled_by_status) || null;
+    }
+
+    function getEnrichedState() {
+      const now = Date.now();
+      const profByRoom = new Map();
+      for (const p of store.professors) if (p.current_room_id && p.status !== 'absent') profByRoom.set(p.current_room_id, p);
+      const roomById = new Map(store.rooms.map((r) => [r.id, r]));
+
+      const rooms = store.rooms.map((r) => {
+        const occupant = profByRoom.get(r.id) || null;
+        const activeSchedule = store.schedules.find((s) => s.room_id === r.id && s.start_ts <= now && s.end_ts >= now) || null;
+        const freed = !occupant && activeSchedule && activeSchedule.cancelled_by_status === 1;
+        const roomQr = [...store.qrTokens].reverse().find((q) => q.purpose === 'room_checkin' && q.room_id === r.id && q.expires_at > now) || null;
+        return {
+          ...r,
+          occupied: Boolean(occupant),
+          occupant,
+          activeSchedule,
+          emptyReason: occupant ? null : freed ? 'freed_by_delay_or_absence' : 'no_scheduled_class',
+          roomQr
+        };
+      });
+
+      const professors = store.professors.map((p) => {
+        const curRoom = p.current_room_id ? roomById.get(p.current_room_id) : null;
+        const activeSchedule = getActiveSchedule(p.id, now);
+        const remSec = activeSchedule ? Math.max(0, Math.floor((activeSchedule.end_ts - now) / 1000)) : 0;
+        const warningBlink = Boolean(activeSchedule && remSec > 0 && remSec <= WARNING_THRESHOLD_SEC);
+        const activeQr = [...store.qrTokens].reverse().find((q) => q.purpose === 'attendance' && q.professor_id === p.id && q.expires_at > now) || null;
+        return {
+          ...p,
+          currentRoomName: curRoom ? curRoom.name : null,
+          activeSchedule,
+          oled: {
+            badgeId: p.badge_id,
+            checkedIn: Boolean(curRoom),
+            roomName: curRoom ? curRoom.name : 'خارج التغطية',
+            rssi: p.last_rssi,
+            batteryPct: p.battery_pct,
+            hasActiveSession: Boolean(activeSchedule),
+            remainingSeconds: remSec,
+            warningBlink,
+            qrToken: activeQr ? activeQr.token : null,
+            qrExpiresAt: activeQr ? activeQr.expires_at : null
+          }
+        };
+      });
+
+      const teaching = rooms.filter((r) => r.type !== 'office');
+      return {
+        stats: {
+          totalTeachingRooms: teaching.length,
+          occupiedRooms: teaching.filter((r) => r.occupied).length,
+          emptyRooms: teaching.filter((r) => !r.occupied).length,
+          freedRooms: teaching.filter((r) => !r.occupied && r.emptyReason === 'freed_by_delay_or_absence').length,
+          activeProfessors: professors.filter((p) => p.current_room_id).length,
+          totalAttendance: store.attendance.length
+        },
+        rooms,
+        professors
+      };
+    }
+
+    function pushAlert(professorId, roomId, type, message) {
+      store.alerts.unshift({ professor_id: professorId, room_id: roomId, alert_type: type, message, created_at: Date.now() });
+      store.alerts = store.alerts.slice(0, 25);
+    }
+
+    function updateProfStatus(profId, { status, delayMinutes = 15, note = '' }) {
+      const now = Date.now();
+      const prof = store.professors.find((p) => p.id === profId);
+      let freedRoomId = null;
+      let alertType = 'available';
+      let msg = `${prof.name} متاح الآن لاستقبال الطلبة.`;
+
+      if (status === 'delayed' || status === 'absent') {
+        prof.current_room_id = null;
+        const sch = store.schedules.find((s) => s.professor_id === profId && s.end_ts >= now);
+        if (sch) {
+          sch.cancelled_by_status = 1;
+          freedRoomId = sch.room_id;
+        }
+        const rm = freedRoomId ? store.rooms.find((r) => r.id === freedRoomId) : null;
+        if (status === 'delayed') {
+          alertType = 'delay';
+          prof.delay_minutes = delayMinutes;
+          msg = rm
+            ? `أعلن ${prof.name} عن تأخر بـ ${delayMinutes} دقيقة عن حصة ${sch.course_name} — ${rm.name} متاحة مؤقتاً.`
+            : `أعلن ${prof.name} عن تأخر بـ ${delayMinutes} دقيقة.`;
+        } else {
+          alertType = 'absence';
+          prof.delay_minutes = 0;
+          msg = rm
+            ? `أعلن ${prof.name} عن غيابه عن حصة ${sch.course_name} — ${rm.name} أصبحت قاعة فارغة متاحة للاستغلال.`
+            : `أعلن ${prof.name} عن غيابه اليوم.`;
+        }
+      } else if (status === 'in_lecture') {
+        alertType = 'checkin';
+        msg = `${prof.name} في محاضرة حالياً.`;
+      }
+
+      prof.status = status;
+      prof.status_note = note.trim() || (status === 'delayed' ? `تأخر بـ ${delayMinutes} دقيقة` : status === 'absent' ? 'غائب عن الحصة' : status === 'available' ? 'متاح للاستقبال' : 'في محاضرة');
+      pushAlert(profId, freedRoomId || prof.current_room_id, alertType, msg);
+      saveStore();
+      return { alertMessage: msg };
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName));
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === `tab-${tabName}`));
+    }
+
+    function renderAll() {
+      const state = getEnrichedState();
+      const now = Date.now();
+
+      document.getElementById('stat-empty').textContent = state.stats.emptyRooms;
+      document.getElementById('stat-freed').textContent = `${state.stats.freedRooms} تحررت بسبب تأخر/غياب`;
+      document.getElementById('stat-occupied').textContent = state.stats.occupiedRooms;
+      document.getElementById('stat-total').textContent = `من أصل ${state.stats.totalTeachingRooms} قاعة تدريس`;
+      document.getElementById('stat-profs').textContent = state.stats.activeProfessors;
+      document.getElementById('stat-attendance').textContent = state.stats.totalAttendance;
+
+      const latest = store.alerts.find((a) => a.alert_type === 'delay' || a.alert_type === 'absence');
+      const banner = document.getElementById('latest-alert-banner');
+      if (latest) {
+        banner.classList.remove('hidden');
+        banner.textContent = `🔔 تنبيه فوري (${formatTime(latest.created_at)}): ${latest.message}`;
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      // Rooms
+      const qRoom = document.getElementById('room-search').value.trim().toLowerCase();
+      const stFilter = document.getElementById('room-status-filter').value;
+      const tpFilter = document.getElementById('room-type-filter').value;
+      document.getElementById('rooms-grid').innerHTML = state.rooms.filter((r) => {
+        if (stFilter === 'empty' && r.occupied) return false;
+        if (stFilter === 'occupied' && !r.occupied) return false;
+        if (tpFilter !== 'all' && r.type !== tpFilter) return false;
+        if (qRoom && !`${r.name} ${r.code} ${r.building} ${r.occupant?.name || ''} ${r.activeSchedule?.course_name || ''}`.toLowerCase().includes(qRoom)) return false;
+        return true;
+      }).map((r) => {
+        const badge = r.occupied ? '<span class="badge badge-red">🔴 مشغولة حالياً</span>' : '<span class="badge badge-green">🟢 فارغة ومتاحة</span>';
+        const detail = r.occupied && r.occupant
+          ? `<div class="reason-box">يتواجد بها: <strong>${esc(r.occupant.name)}</strong>${r.activeSchedule ? `<br/>المادة: ${esc(r.activeSchedule.course_name)}` : ''}</div>`
+          : r.emptyReason === 'freed_by_delay_or_absence'
+            ? `<div class="reason-box reason-freed">⚡ تحررت تلقائياً بسبب تأخر/غياب الأستاذ المبرمج — متاحة للتعويض.</div>`
+            : `<div class="reason-box">لا توجد حصة مبرمجة حالياً — متاحة للاستغلال.</div>`;
+        return `<article class="card ${r.occupied ? 'card-occupied' : 'card-empty'}"><div class="card-top"><div><h3 class="card-title">${esc(r.name)}</h3><div class="card-meta">${esc(r.building)} • الطابق ${r.floor} • ${ROOM_TYPE_LABELS[r.type]} (${r.capacity} مقعد)</div></div>${badge}</div>${detail}</article>`;
+      }).join('');
+
+      // Professors & Alerts
+      const qProf = document.getElementById('prof-search').value.trim().toLowerCase();
+      document.getElementById('professors-grid').innerHTML = state.professors.filter((p) => !qProf || `${p.name} ${p.department} ${p.currentRoomName || ''}`.toLowerCase().includes(qProf)).map((p) => {
+        const st = PROF_STATUS_LABELS[p.status] || PROF_STATUS_LABELS.available;
+        const files = p.files.length ? `<ul class="files-list">${p.files.map((f) => `<li>📄 ${esc(f.title)}</li>`).join('')}</ul>` : '';
+        return `<article class="card"><div class="card-top"><div><h3 class="card-title">${esc(p.name)}</h3><div class="card-meta">قسم ${esc(p.department)}</div></div><span class="badge ${st.cls}">${st.text}</span></div><div class="reason-box">📍 المكان الحالي: <strong>${esc(p.currentRoomName || 'خارج الكلية')}</strong><br/>🕒 ساعات الاستقبال: ${esc(p.office_hours)}<br/>💬 الحالة: ${esc(p.status_note)}</div>${files}</article>`;
+      }).join('');
+
+      document.getElementById('alerts-feed').innerHTML = store.alerts.map((a) => `<div class="alert-item alert-${esc(a.alert_type)}">${esc(a.message)}<span class="alert-time">${formatTime(a.created_at)}</span></div>`).join('');
+
+      // Selectors
+      const profOpts = state.professors.map((p) => `<option value="${esc(p.id)}">${esc(p.name)} (${esc(p.badge_id)})</option>`).join('');
+      const simSel = document.getElementById('sim-prof-select'); simSel.innerHTML = profOpts; simSel.value = selectedSimProfId;
+      const mobSel = document.getElementById('mobile-prof-select'); mobSel.innerHTML = profOpts; mobSel.value = selectedMobileProfId;
+      const roomOpts = state.rooms.map((r) => `<option value="${esc(r.id)}">${esc(r.name)} (${esc(r.code)})</option>`).join('');
+      const simRoom = document.getElementById('sim-room-select'), prevSR = simRoom.value;
+      simRoom.innerHTML = `${roomOpts}<option value="__outside__">خارج تغطية الواي فاي (مغادرة)</option>`;
+      if (prevSR) simRoom.value = prevSR;
+      const neighRoom = document.getElementById('sim-neighbor-room'), prevNR = neighRoom.value;
+      neighRoom.innerHTML = `<option value="">بدون تداخل</option>${roomOpts}`;
+      if (prevNR) neighRoom.value = prevNR;
+      const sessRoom = document.getElementById('session-room-select'), prevSessR = sessRoom.value;
+      sessRoom.innerHTML = state.rooms.filter((r) => r.type !== 'office').map((r) => `<option value="${esc(r.id)}">${esc(r.name)} (${esc(r.code)})</option>`).join('');
+      if (prevSessR) sessRoom.value = prevSessR;
+
+      // Room QR Grid
+      document.getElementById('room-qr-grid').innerHTML = state.rooms.map((r) => {
+        const valid = r.roomQr && r.roomQr.expires_at > now;
+        const qrSvg = valid ? `<div class="qr-box-lg">${SmartQr.renderQrSvg('SMARTCAMPUS:ROOM:' + r.roomQr.token)}</div>` : `<div class="qr-box-lg" style="display:grid;place-items:center;font-size:0.78rem;color:#64748b;text-align:center;">اضغط توليد رمز القاعة</div>`;
+        const act = valid
+          ? `<div><div><strong>الرمز:</strong> <code>${esc(r.roomQr.token)}</code></div><div class="control-row" style="margin-top:8px;"><button class="btn btn-primary" data-gen-room-qr="${esc(r.id)}">تحديث QR</button><button class="btn btn-success" data-open-room-scan="${esc(r.roomQr.token)}">📲 محاكاة مسح الهاتف</button></div></div>`
+          : `<div><p class="card-meta">ولّد رمز QR لتأكيد دخول الأستاذ إلى ${esc(r.name)}.</p><button class="btn btn-primary" data-gen-room-qr="${esc(r.id)}">🔄 توليد QR القاعة</button></div>`;
+        return `<article class="card"><div class="card-top"><div><h3 class="card-title">${esc(r.name)}</h3><div class="card-meta">${esc(r.building)} • ${esc(r.code)}</div></div><span class="badge ${r.occupied ? 'badge-red' : 'badge-green'}">${r.occupied ? 'مشغولة' : 'فارغة'}</span></div><div class="room-qr-card-body">${qrSvg}${act}</div></article>`;
+      }).join('');
+
+      // Attendance
+      document.getElementById('attendance-list').innerHTML = store.attendance.length
+        ? store.attendance.map((a) => `<div class="att-row"><span><strong>${esc(a.student_name)}</strong> (${esc(a.student_id)})</span><span>${esc(a.room_name || '---')} • ${formatTime(a.recorded_at)}</span></div>`).join('')
+        : '<div class="card-meta">لا توجد تسجيلات حضور بعد.</div>';
+
+      renderLiveClocks();
+    }
+
+    function renderLiveClocks() {
+      const state = getEnrichedState();
+      const now = Date.now();
+
+      // Professor Dashboard
+      const mobProf = state.professors.find((p) => p.id === selectedMobileProfId) || state.professors[0];
+      const box = document.getElementById('prof-current-session-box');
+      if (mobProf.activeSchedule) {
+        const rem = Math.max(0, Math.floor((mobProf.activeSchedule.end_ts - now) / 1000));
+        const rm = store.rooms.find((r) => r.id === mobProf.activeSchedule.room_id);
+        box.className = rem <= 300 ? 'reason-box reason-freed' : 'reason-box';
+        box.innerHTML = `<strong>الحصة الجارية:</strong> ${esc(mobProf.activeSchedule.course_name)} (${esc(rm?.name || '')})<br/><strong>الوقت المتبقي:</strong> <span dir="ltr">${formatDuration(rem)}</span> ${rem <= 300 ? '⚠️ تنبيه آخر 5 دقائق مفعّل' : ''}`;
+      } else {
+        box.className = 'reason-box';
+        box.textContent = `لا توجد حصة نشطة حالياً لـ ${mobProf.name}. المكان الحالي: ${mobProf.currentRoomName || 'خارج الكلية'}.`;
+      }
+
+      const qrPrev = document.getElementById('prof-qr-preview');
+      if (mobProf.oled.qrToken && mobProf.oled.qrExpiresAt > now) {
+        qrPrev.classList.remove('hidden');
+        document.getElementById('prof-qr-svg').innerHTML = SmartQr.renderQrSvg('SMARTCAMPUS:ATT:' + mobProf.oled.qrToken);
+        document.getElementById('prof-qr-code').textContent = mobProf.oled.qrToken;
+        document.getElementById('prof-qr-ttl').textContent = `ينتهي خلال ${Math.max(0, Math.floor((mobProf.oled.qrExpiresAt - now) / 1000))} ثانية`;
+      } else {
+        qrPrev.classList.add('hidden');
+      }
+
+      // OLED Simulator
+      const simProf = state.professors.find((p) => p.id === selectedSimProfId) || state.professors[0];
+      const oled = simProf.oled;
+      document.getElementById('sim-badge-id').textContent = oled.badgeId;
+      document.getElementById('sim-battery').textContent = `🔋 ${oled.batteryPct}%`;
+      document.getElementById('oled-wifi').textContent = oled.rssi ? `WiFi: ${oled.rssi} dBm` : 'WiFi: NO AP';
+      document.getElementById('oled-screen').classList.toggle('oled-warning-blink', !oledQrMode && oled.warningBlink);
+      document.getElementById('oled-room-name').textContent = oled.roomName;
+      document.getElementById('oled-checkin').textContent = oled.checkedIn ? '✓ تم تأكيد الدخول تلقائياً' : '⚠ لم يتم رصد قاعة';
+      document.getElementById('oled-countdown').textContent = oled.hasActiveSession ? formatDuration(oled.remainingSeconds) : '--:--';
+      document.getElementById('oled-course').textContent = simProf.activeSchedule ? `${simProf.activeSchedule.course_name}${oled.warningBlink ? ' • ⚠ أقل من 5 د!' : ''}` : 'لا توجد حصة جارية';
+
+      const timerView = document.getElementById('oled-timer-view'), qrView = document.getElementById('oled-qr-view'), tag = document.getElementById('oled-mode-tag');
+      if (oledQrMode && oled.qrToken && oled.qrExpiresAt > now) {
+        tag.textContent = 'QR MODE'; timerView.classList.add('hidden'); qrView.classList.remove('hidden');
+        document.getElementById('oled-qr-svg').innerHTML = SmartQr.renderQrSvg('SMARTCAMPUS:ATT:' + oled.qrToken);
+        document.getElementById('oled-qr-room').textContent = `${oled.roomName} (${oled.qrToken})`;
+        document.getElementById('oled-qr-ttl').textContent = `صالح: ${Math.max(0, Math.floor((oled.qrExpiresAt - now) / 1000))} ثا`;
+      } else {
+        if (oledQrMode && (!oled.qrToken || oled.qrExpiresAt <= now)) oledQrMode = false;
+        tag.textContent = oled.warningBlink ? 'ALERT <5m' : 'TIMER'; qrView.classList.add('hidden'); timerView.classList.remove('hidden');
+      }
+    }
+
+    function openRoomScanModal(token) {
+      const qr = store.qrTokens.find((q) => q.token === token && q.purpose === 'room_checkin');
+      const card = document.getElementById('scan-deeplink-card');
+      const body = document.getElementById('scan-dl-body');
+      card.classList.remove('hidden');
+      if (!qr || qr.expires_at < Date.now()) {
+        document.getElementById('scan-dl-title').textContent = '⚠ انتهت صلاحية الرمز';
+        document.getElementById('scan-dl-subtitle').textContent = 'يرجى توليد رمز جديد.';
+        body.innerHTML = ''; return;
+      }
+      const room = store.rooms.find((r) => r.id === qr.room_id);
+      document.getElementById('scan-dl-title').textContent = `📲 مسح رمز القاعة: ${room.name}`;
+      document.getElementById('scan-dl-subtitle').textContent = 'اختر الأستاذ لتأكيد الدخول أو الإعلان عن التأخر/الغياب.';
+      body.innerHTML = `
+        <div class="form-group"><label>الأستاذ:<select id="dl-prof-select">${store.professors.map((p) => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></label></div>
+        <div class="control-row">
+          <button id="dl-checkin" class="btn btn-success">✅ تأكيد دخول القاعة</button>
+          <button id="dl-delay" class="btn btn-warn">🟡 تأخر 15 دقيقة</button>
+          <button id="dl-absent" class="btn btn-danger">🔴 إعلان الغياب</button>
+        </div>
+        <div id="dl-feedback" class="feedback-msg"></div>
+      `;
+      document.getElementById('dl-checkin').onclick = () => {
+        const pId = document.getElementById('dl-prof-select').value;
+        const prof = store.professors.find((p) => p.id === pId);
+        prof.current_room_id = room.id;
+        prof.status = room.type === 'office' ? 'available' : 'in_lecture';
+        prof.status_note = `سجّل الدخول عبر QR إلى ${room.name}`;
+        const msg = `سجّل ${prof.name} دخوله إلى ${room.name} عبر مسح رمز QR.`;
+        pushAlert(pId, room.id, 'checkin', msg);
+        saveStore();
+        document.getElementById('dl-feedback').textContent = `✓ ${msg}`;
+      };
+      document.getElementById('dl-delay').onclick = () => {
+        const res = updateProfStatus(document.getElementById('dl-prof-select').value, { status: 'delayed', delayMinutes: 15 });
+        document.getElementById('dl-feedback').textContent = `✓ ${res.alertMessage}`;
+      };
+      document.getElementById('dl-absent').onclick = () => {
+        const res = updateProfStatus(document.getElementById('dl-prof-select').value, { status: 'absent' });
+        document.getElementById('dl-feedback').textContent = `✓ ${res.alertMessage}`;
+      };
+    }
+
+    // Event Bindings
+    document.querySelectorAll('.tab-btn').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+    document.getElementById('close-deeplink-btn').addEventListener('click', () => document.getElementById('scan-deeplink-card').classList.add('hidden'));
+    document.getElementById('reset-demo-btn').addEventListener('click', () => { store = createInitialStore(); saveStore(); });
+    ['room-search', 'room-status-filter', 'room-type-filter', 'prof-search'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', renderAll);
+      document.getElementById(id).addEventListener('change', renderAll);
+    });
+    document.getElementById('sim-prof-select').addEventListener('change', (e) => { selectedSimProfId = e.target.value; oledQrMode = false; renderLiveClocks(); });
+    document.getElementById('mobile-prof-select').addEventListener('change', (e) => { selectedMobileProfId = e.target.value; renderLiveClocks(); });
+    document.getElementById('sim-rssi-range').addEventListener('input', (e) => { document.getElementById('sim-rssi-val').textContent = `${e.target.value} dBm`; });
+    document.getElementById('sim-neighbor-rssi').addEventListener('input', (e) => { document.getElementById('sim-neighbor-rssi-val').textContent = `${e.target.value} dBm`; });
+
+    document.getElementById('find-nearest-btn').addEventListener('click', () => {
+      const building = document.getElementById('nearest-building').value;
+      const floor = Number(document.getElementById('nearest-floor').value);
+      const empty = getEnrichedState().rooms.filter((r) => !r.occupied && r.type !== 'office')
+        .map((r) => ({ ...r, score: (r.building === building ? 0 : 10) + Math.abs(r.floor - floor) }))
+        .sort((a, b) => a.score - b.score || b.capacity - a.capacity);
+      document.getElementById('nearest-results').innerHTML = empty.slice(0, 4).map((r, i) => `<span class="nearest-chip">${i === 0 ? '⭐ الأقرب: ' : ''}${esc(r.name)} (${esc(r.building)} - طابق ${r.floor})</span>`).join('');
+    });
+
+    document.getElementById('btn-sim-move').addEventListener('click', () => {
+      const roomId = document.getElementById('sim-room-select').value;
+      const targetRssi = Number(document.getElementById('sim-rssi-range').value);
+      const neighId = document.getElementById('sim-neighbor-room').value;
+      const neighRssi = Number(document.getElementById('sim-neighbor-rssi').value);
+      const prof = store.professors.find((p) => p.id === selectedSimProfId);
+
+      const scans = [];
+      if (roomId !== '__outside__') store.wifiAps.filter((a) => a.room_id === roomId).forEach((a) => scans.push({ bssid: a.bssid, rssi: targetRssi }));
+      if (neighId && neighId !== roomId) store.wifiAps.filter((a) => a.room_id === neighId).forEach((a) => scans.push({ bssid: a.bssid, rssi: neighRssi }));
+
+      const candidates = scans.map((s) => {
+        const ap = store.wifiAps.find((a) => a.bssid === s.bssid);
+        return ap && s.rssi >= ap.min_rssi ? { roomId: ap.room_id, rssi: s.rssi, bssid: ap.bssid } : null;
+      }).filter(Boolean).sort((a, b) => b.rssi - a.rssi);
+
+      let chosen = candidates[0] || null;
+      let conf = chosen ? (chosen.rssi >= -65 ? 'high' : 'medium') : 'out_of_range';
+      if (chosen && prof.current_room_id && chosen.roomId !== prof.current_room_id) {
+        const prev = candidates.find((c) => c.roomId === prof.current_room_id);
+        if (prev && chosen.rssi - prev.rssi < HYSTERESIS_DB) { chosen = prev; conf = 'hysteresis_hold'; }
+      }
+
+      if (chosen) {
+        const rm = store.rooms.find((r) => r.id === chosen.roomId);
+        if (chosen.roomId !== prof.current_room_id) pushAlert(prof.id, rm.id, 'checkin', `دخل ${prof.name} إلى ${rm.name} (Wi-Fi تلقائي).`);
+        prof.current_room_id = rm.id; prof.last_rssi = chosen.rssi;
+        prof.status = rm.type === 'office' ? 'available' : 'in_lecture';
+        prof.status_note = `متواجد حالياً في ${rm.name}`;
+        document.getElementById('sim-positioning-log').textContent = `النتيجة: ${rm.name} (${chosen.bssid} @ ${chosen.rssi} dBm • وضع التحديد: ${conf})`;
+      } else {
+        prof.current_room_id = null; prof.last_rssi = null; prof.status = 'available'; prof.status_note = 'خارج نطاق التغطية';
+        document.getElementById('sim-positioning-log').textContent = 'البطاقة خارج نطاق تغطية الواي فاي بالكلية.';
+      }
+      saveStore();
+    });
+
+    const setSimMins = (mins) => {
+      const now = Date.now();
+      const prof = store.professors.find((p) => p.id === selectedSimProfId);
+      let sch = getActiveSchedule(prof.id, now);
+      if (sch) { sch.end_ts = now + mins * 60000; }
+      else {
+        store.schedules.push({ id: randomToken('SCH-'), professor_id: prof.id, room_id: prof.current_room_id || 'amphi-a', course_name: 'محاضرة تجريبية مباشرة', group_name: 'تفاعلي', start_ts: now - 30 * 60000, end_ts: now + mins * 60000, cancelled_by_status: 0 });
+      }
+      saveStore();
+    };
+    document.getElementById('btn-sim-20m').onclick = () => setSimMins(20);
+    document.getElementById('btn-sim-4m').onclick = () => setSimMins(4);
+    document.getElementById('btn-sim-1m').onclick = () => setSimMins(1);
+
+    const createAttendanceQr = (profId) => {
+      const now = Date.now();
+      const token = randomToken('ATT-');
+      const prof = store.professors.find((p) => p.id === profId);
+      const sch = getActiveSchedule(profId, now);
+      store.qrTokens.push({ token, purpose: 'attendance', professor_id: profId, room_id: prof.current_room_id || sch?.room_id || null, schedule_id: sch?.id || null, expires_at: now + 90000 });
+      document.getElementById('qr-token-input').value = token;
+      saveStore();
+      return token;
+    };
+
+    document.getElementById('btn-oled-qr').onclick = () => { if (!oledQrMode) { createAttendanceQr(selectedSimProfId); oledQrMode = true; } else { oledQrMode = false; } renderLiveClocks(); };
+    document.getElementById('btn-oled-delay').onclick = () => { updateProfStatus(selectedSimProfId, { status: 'delayed', delayMinutes: 15 }); oledQrMode = false; };
+    document.getElementById('btn-oled-absent').onclick = () => { updateProfStatus(selectedSimProfId, { status: 'absent' }); oledQrMode = false; };
+    document.getElementById('btn-prof-gen-qr').onclick = () => createAttendanceQr(selectedMobileProfId);
+    document.getElementById('prof-qr-test-btn').onclick = () => switchTab('student');
+
+    document.getElementById('start-session-form').onsubmit = (e) => {
+      e.preventDefault();
+      const now = Date.now();
+      const prof = store.professors.find((p) => p.id === selectedMobileProfId);
+      const room = store.rooms.find((r) => r.id === document.getElementById('session-room-select').value);
+      const course = document.getElementById('session-course-input').value.trim();
+      const group = document.getElementById('session-group-input').value.trim();
+      const mins = Math.max(5, Number(document.getElementById('session-duration-input').value) || 60);
+      store.schedules.filter((s) => s.professor_id === prof.id && s.end_ts > now).forEach((s) => { s.end_ts = now - 1000; });
+      store.schedules.push({ id: randomToken('SCH-'), professor_id: prof.id, room_id: room.id, course_name: course, group_name: group, start_ts: now, end_ts: now + mins * 60000, cancelled_by_status: 0 });
+      prof.current_room_id = room.id; prof.status = 'in_lecture'; prof.status_note = `يقدّم حصة ${course} في ${room.name}`;
+      const msg = `بدأ ${prof.name} حصة "${course}" في ${room.name} (${mins} دقيقة).`;
+      pushAlert(prof.id, room.id, 'checkin', msg);
+      document.getElementById('session-course-input').value = '';
+      document.getElementById('mobile-feedback').textContent = `✓ ${msg}`;
+      saveStore();
+    };
+
+    document.getElementById('btn-end-session').onclick = () => {
+      const now = Date.now();
+      const prof = store.professors.find((p) => p.id === selectedMobileProfId);
+      store.schedules.filter((s) => s.professor_id === prof.id && s.end_ts >= now).forEach((s) => { s.end_ts = now - 1000; });
+      const prev = store.rooms.find((r) => r.id === prof.current_room_id);
+      if (prev && prev.type !== 'office') prof.current_room_id = null;
+      prof.status = 'available'; prof.status_note = 'أنهى الحصة ومتاح';
+      const msg = prev ? `أنهى ${prof.name} الحصة — ${prev.name} أصبحت فارغة.` : `أنهى ${prof.name} الحصة.`;
+      pushAlert(prof.id, prev?.id || null, 'available', msg);
+      document.getElementById('mobile-feedback').textContent = `✓ ${msg}`;
+      saveStore();
+    };
+
+    document.querySelectorAll('[data-prof-status]').forEach((b) => {
+      b.onclick = () => {
+        const res = updateProfStatus(selectedMobileProfId, { status: b.dataset.profStatus, delayMinutes: Number(b.dataset.delay || 0), note: document.getElementById('mobile-note').value });
+        document.getElementById('mobile-feedback').textContent = `✓ ${res.alertMessage}`;
+      };
+    });
+
+    document.getElementById('room-qr-grid').onclick = (e) => {
+      const gen = e.target.closest('[data-gen-room-qr]');
+      if (gen) {
+        store.qrTokens.push({ token: randomToken('RM-'), purpose: 'room_checkin', room_id: gen.dataset.genRoomQr, professor_id: null, expires_at: Date.now() + 10 * 60000 });
+        saveStore();
+        return;
+      }
+      const open = e.target.closest('[data-open-room-scan]');
+      if (open) openRoomScanModal(open.dataset.openRoomScan);
+    };
+
+    document.getElementById('student-qr-form').onsubmit = (e) => {
+      e.preventDefault();
+      const token = document.getElementById('qr-token-input').value.trim();
+      const sid = document.getElementById('student-id-input').value.trim();
+      const sname = document.getElementById('student-name-input').value.trim();
+      const box = document.getElementById('student-scan-result');
+      box.classList.remove('hidden');
+
+      const qr = store.qrTokens.find((q) => q.token === token);
+      if (!qr) { box.className = 'scan-result scan-error'; box.textContent = '❌ رمز QR غير صالح'; return; }
+      if (qr.purpose !== 'attendance') { box.className = 'scan-result scan-error'; box.textContent = '❌ هذا الرمز مخصص لدخول الأستاذ وليس لحضور الطلبة'; return; }
+      if (qr.expires_at < Date.now()) { box.className = 'scan-result scan-error'; box.textContent = '❌ انتهت صلاحية الرمز'; return; }
+
+      const prof = store.professors.find((p) => p.id === qr.professor_id);
+      const room = store.rooms.find((r) => r.id === qr.room_id);
+      if (!store.attendance.some((a) => a.token === token && a.student_id === sid)) {
+        store.attendance.unshift({ token, student_id: sid, student_name: sname, room_name: room?.name || '---', recorded_at: Date.now() });
+      }
+      box.className = 'scan-result';
+      box.innerHTML = `<strong>✅ تم تسجيل حضورك بنجاح!</strong><br/>الأستاذ: ${esc(prof.name)} • القاعة: ${esc(room?.name || '---')}<br/>🕒 ساعات الاستقبال: ${esc(prof.office_hours)}`;
+      saveStore();
+    };
+
+    renderAll();
+    setInterval(() => {
+      document.getElementById('clock-display').textContent = new Date().toLocaleTimeString('en-GB');
+      renderLiveClocks();
+    }, 1000);
+  </script>
+</body>
+</html>

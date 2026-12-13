@@ -1,0 +1,10 @@
+{
+  "name": "smart-faculty-badge",
+  "version": "1.0.0",
+  "description": "Smart Faculty Badge (ESP32-C3 + OLED + Wi-Fi Indoor Positioning) and Live Campus Web Platform",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "test": "node --test tests/api.test.js"
+  }
+}
